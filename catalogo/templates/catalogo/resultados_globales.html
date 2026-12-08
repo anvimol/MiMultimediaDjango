@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block titulo %}Búsqueda: {{ texto }} · MiMultimedia{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-4">Resultados de «{{ texto }}»</h1>
+
+{% if not texto %}
+  <div class="alert alert-secondary">Escribe algo en el cuadro de búsqueda de arriba.</div>
+{% else %}
+
+  {% if not peliculas and not series and not documentales and not discos %}
+    <div class="alert alert-secondary">No hay nada en el catálogo que coincida con «{{ texto }}».</div>
+  {% endif %}
+
+  {% if peliculas %}
+    <h2 class="h5 mt-3">🎞️ Películas</h2>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-3">
+      {% for obra in peliculas %}{% include "catalogo/includes/tarjeta_obra.html" %}{% endfor %}
+    </div>
+    <a class="btn btn-sm btn-outline-secondary mb-3" href="{% url 'peliculas' %}?q={{ texto|urlencode }}">Ver todas las coincidencias</a>
+  {% endif %}
+
+  {% if series %}
+    <h2 class="h5 mt-3">📺 Series</h2>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-3">
+      {% for obra in series %}{% include "catalogo/includes/tarjeta_obra.html" %}{% endfor %}
+    </div>
+    <a class="btn btn-sm btn-outline-secondary mb-3" href="{% url 'series' %}?q={{ texto|urlencode }}">Ver todas las coincidencias</a>
+  {% endif %}
+
+  {% if documentales %}
+    <h2 class="h5 mt-3">🌍 Documentales</h2>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-3">
+      {% for obra in documentales %}{% include "catalogo/includes/tarjeta_obra.html" %}{% endfor %}
+    </div>
+    <a class="btn btn-sm btn-outline-secondary mb-3" href="{% url 'documentales' %}?q={{ texto|urlencode }}">Ver todas las coincidencias</a>
+  {% endif %}
+
+  {% if discos %}
+    <h2 class="h5 mt-3">💾 Discos</h2>
+    <ul class="mb-4">
+      {% for disco in discos %}
+        <li><a href="{{ disco.get_absolute_url }}">{{ disco }}</a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+{% endif %}
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<h1 class="h3 mb-4">Mi biblioteca multimedia</h1>
+
+<div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+  <div class="col">
+    <a class="text-decoration-none" href="{% url 'peliculas' %}">
+      <div class="card card-body text-center h-100">
+        <div class="fs-1">🎞️</div>
+        <div class="fs-2 fw-bold">{{ recuentos.peliculas }}</div>
+        <div class="text-body-secondary">Películas</div>
+      </div>
+    </a>
+  </div>
+  <div class="col">
+    <a class="text-decoration-none" href="{% url 'series' %}">
+      <div class="card card-body text-center h-100">
+        <div class="fs-1">📺</div>
+        <div class="fs-2 fw-bold">{{ recuentos.series }}</div>
+        <div class="text-body-secondary">Series</div>
+      </div>
+    </a>
+  </div>
+  <div class="col">
+    <a class="text-decoration-none" href="{% url 'documentales' %}">
+      <div class="card card-body text-center h-100">
+        <div class="fs-1">🌍</div>
+        <div class="fs-2 fw-bold">{{ recuentos.documentales }}</div>
+        <div class="text-body-secondary">Documentales</div>
+      </div>
+    </a>
+  </div>
+  <div class="col">
+    <a class="text-decoration-none" href="{% url 'discos' %}">
+      <div class="card card-body text-center h-100">
+        <div class="fs-1">💾</div>
+        <div class="fs-2 fw-bold">{{ recuentos.discos }}</div>
+        <div class="text-body-secondary">Discos</div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a class="btn btn-primary" href="{% url 'pelicula-buscar' %}">+ Añadir película</a>
+  <a class="btn btn-primary" href="{% url 'serie-buscar' %}">+ Añadir serie</a>
+  <a class="btn btn-primary" href="{% url 'documental-buscar' %}">+ Añadir documental</a>
+  <a class="btn btn-outline-secondary" href="{% url 'disco-nuevo' %}">+ Nuevo disco</a>
+</div>
+
+<h2 class="h5 mb-3">Últimas incorporaciones</h2>
+{% if ultimas %}
+  <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3">
+    {% for obra in ultimas %}
+      {% include "catalogo/includes/tarjeta_obra.html" %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-secondary">
+    Aún no hay nada en el catálogo. Empieza añadiendo tu primera película
+    <a href="{% url 'pelicula-buscar' %}">desde internet</a>
+    o <a href="{% url 'pelicula-nueva' %}">a mano</a>.
+  </div>
+{% endif %}
+{% endblock %}

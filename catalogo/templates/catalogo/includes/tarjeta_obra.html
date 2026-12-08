@@ -1,0 +1,27 @@
+<div class="col">
+  <div class="card h-100 overflow-hidden">
+    {% if obra.caratula %}
+      <img src="{{ obra.caratula.url }}" class="card-img-top object-fit-cover" style="aspect-ratio: 2/3;" alt="Carátula de {{ obra.titulo }}" loading="lazy">
+    {% else %}
+      <div class="card-img-top d-flex align-items-center justify-content-center text-bg-secondary" style="aspect-ratio: 2/3;">
+        <span class="fs-1">🎬</span>
+      </div>
+    {% endif %}
+    <div class="card-body py-2">
+      <a class="d-block text-decoration-none fw-semibold text-truncate" href="{{ obra.get_absolute_url }}" title="{{ obra.titulo }}">{{ obra.titulo }}</a>
+      <div class="small text-body-secondary d-flex justify-content-between">
+        <span>{{ obra.anyo|default_if_none:"—" }}</span>
+        <span>
+          {% if obra.temporadas_faltan %}
+            <span class="badge text-bg-warning" title="Tengo {{ obra.temporadas_propias }} de {{ obra.num_temporadas }} temporadas">{{ obra.temporadas_propias }}/{{ obra.num_temporadas }}</span>
+          {% elif obra.serie_completa %}
+            <span class="badge text-bg-success" title="Tengo las {{ obra.num_temporadas }} temporadas">✔</span>
+          {% endif %}
+          {% if obra.visto %}<span title="Vista">✔</span>{% endif %}
+          {% if obra.disco %}<span class="badge text-bg-dark" title="{{ obra.disco }}">{{ obra.disco.nombre|truncatechars:12 }}</span>
+          {% else %}<span class="badge text-bg-warning" title="Sin disco asignado">sin disco</span>{% endif %}
+        </span>
+      </div>
+    </div>
+  </div>
+</div>

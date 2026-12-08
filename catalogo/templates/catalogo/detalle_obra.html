@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ obra.titulo }} · MiMultimedia{% endblock %}
+
+{% block contenido %}
+<div class="row g-4">
+  <div class="col-md-4 col-lg-3">
+    {% if obra.caratula %}
+      <img src="{{ obra.caratula.url }}" class="img-fluid rounded shadow" alt="Carátula de {{ obra.titulo }}">
+    {% else %}
+      <div class="ratio ratio-2x3 rounded text-bg-secondary d-flex align-items-center justify-content-center">
+        <span class="fs-1">🎬</span>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="col">
+    <h1 class="h2 mb-1">
+      {{ obra.titulo }}
+      {% if obra.anyo %}<span class="text-body-secondary fs-4">({{ obra.anyo }})</span>{% endif %}
+    </h1>
+    {% if obra.titulo_original and obra.titulo_original != obra.titulo %}
+      <div class="text-body-secondary mb-2">«{{ obra.titulo_original }}»</div>
+    {% endif %}
+
+    <div class="d-flex flex-wrap gap-1 mb-3">
+      {% for genero in obra.generos.all %}
+        <span class="badge text-bg-info">{{ genero }}</span>
+      {% endfor %}
+      {% if obra.puntuacion %}<span class="badge text-bg-warning">★ {{ obra.puntuacion }}</span>{% endif %}
+      <span class="badge text-bg-secondary">{{ obra.get_formato_display }}</span>
+      {% if obra.visto %}<span class="badge text-bg-success">Vista</span>{% endif %}
+    </div>
+
+    <dl class="row mb-3">
+      {% if es_serie %}
+        <dt class="col-sm-4">Temporadas</dt>
+        <dd class="col-sm-8">
+          {{ obra.num_temporadas }}
+          {% if obra.serie_completa %}
+            <span class="badge text-bg-success ms-2">✔ las tengo todas</span>
+          {% elif obra.temporadas_faltan %}
+            <span class="badge text-bg-warning ms-2">tengo {{ obra.temporadas_propias }} · me faltan {{ obra.temporadas_faltan }}</span>
+          {% endif %}
+        </dd>
+        <dt class="col-sm-4">Estado</dt>
+        <dd class="col-sm-8">{{ obra.get_estado_display }}</dd>
+        {% if obra.duracion_episodio %}
+          <dt class="col-sm-4">Duración por episodio</dt>
+          <dd class="col-sm-8">{{ obra.duracion_episodio }} min</dd>
+        {% endif %}
+      {% elif obra.duracion %}
+        <dt class="col-sm-4">Duración</dt>
+        <dd class="col-sm-8">{{ obra.duracion }} min</dd>
+      {% endif %}
+      {% if obra.pais %}
+        <dt class="col-sm-4">País</dt>
+        <dd class="col-sm-8">{{ obra.pais }}</dd>
+      {% endif %}
+      <dt class="col-sm-4">Disco</dt>
+      <dd class="col-sm-8">
+        {% if obra.disco %}
+          <a href="{{ obra.disco.get_absolute_url }}">{{ obra.disco }}</a>
+        {% else %}
+          <span class="text-warning-emphasis">Sin asignar</span>
+        {% endif %}
+      </dd>
+      {% if obra.ruta_archivo %}
+        <dt class="col-sm-4">Ruta</dt>
+        <dd class="col-sm-8"><code>{{ obra.ruta_archivo }}</code></dd>
+      {% endif %}
+      {% if obra.tamano_gb %}
+        <dt class="col-sm-4">Tamaño</dt>
+        <dd class="col-sm-8">{{ obra.tamano_gb }} GB</dd>
+      {% endif %}
+      <dt class="col-sm-4">Añadida</dt>
+      <dd class="col-sm-8">{{ obra.creado|date:"d/m/Y" }}</dd>
+    </dl>
+
+    {% if obra.direccion %}
+      <p class="mb-3">
+        <span class="fw-semibold">Dirección:</span>
+        {% for persona in obra.direccion %}
+          <a href="{{ persona.get_absolute_url }}">{{ persona }}</a>{% if not forloop.last %}, {% endif %}
+        {% endfor %}
+      </p>
+    {% endif %}
+
+    {% if obra.sinopsis %}
+      <p class="lead">{{ obra.sinopsis }}</p>
+    {% endif %}
+
+    {% if obra.reparto %}
+      <h2 class="h5 mt-4">Reparto</h2>
+      <ul class="list-unstyled row row-cols-1 row-cols-md-3 mb-3">
+        {% for participacion in obra.reparto %}
+          <li class="col">
+            <a href="{{ participacion.persona.get_absolute_url }}">{{ participacion.persona }}</a>
+            {% if participacion.personaje %}<span class="text-body-secondary">({{ participacion.personaje }})</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <div class="d-flex flex-wrap gap-2 mt-4 align-items-center">
+      <a class="btn btn-outline-secondary" href="{% url url_lista %}">← Volver al listado</a>
+      <a class="btn btn-primary" href="{% url url_editar obra.pk %}">Editar</a>
+      <a class="btn btn-outline-danger" href="{% url url_eliminar obra.pk %}">Eliminar</a>
+      {% if obra.tmdb_id %}
+        <form method="post" action="{% url url_sincronizar obra.pk %}" class="ms-auto"
+              onsubmit="return confirm('¿Volver a traer los datos de TMDB? Se sobrescribirán título, sinopsis, géneros, reparto y carátula.');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-info">↻ Sincronizar con TMDB</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

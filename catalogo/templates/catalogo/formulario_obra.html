@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block titulo %}{{ titulo_modulo }} · MiMultimedia{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">
+    {{ titulo_modulo }} —
+    {% if obra.pk %}editar «{{ obra.titulo }}»{% else %}nueva ficha{% endif %}
+  </h1>
+  <a class="btn btn-outline-secondary" href="{% if obra.pk %}{{ obra.get_absolute_url }}{% else %}{% url url_lista %}{% endif %}">Cancelar</a>
+</div>
+
+{% if precargado %}
+  <div class="alert alert-info">
+    Datos precargados desde <strong>TMDB</strong>. Revisa el formulario, indica el
+    disco donde está guardado el archivo y guarda la ficha.
+  </div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="card card-body shadow-sm">
+  {% csrf_token %}
+  {{ form|crispy }}
+  <div class="d-flex gap-2 mt-3">
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a class="btn btn-outline-secondary" href="{% if obra.pk %}{{ obra.get_absolute_url }}{% else %}{% url url_lista %}{% endif %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

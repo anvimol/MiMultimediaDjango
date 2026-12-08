@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ persona }} · MiMultimedia{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-4">{{ persona }}</h1>
+
+{% if not peliculas and not series and not documentales %}
+  <div class="alert alert-secondary">Esta persona no aparece en ninguna ficha del catálogo.</div>
+{% endif %}
+
+{% if peliculas %}
+  <h2 class="h5 mb-2">🎞️ Películas</h2>
+  <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4">
+    {% for obra in peliculas %}{% include "catalogo/includes/tarjeta_obra.html" %}{% endfor %}
+  </div>
+{% endif %}
+
+{% if series %}
+  <h2 class="h5 mb-2">📺 Series</h2>
+  <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4">
+    {% for obra in series %}{% include "catalogo/includes/tarjeta_obra.html" %}{% endfor %}
+  </div>
+{% endif %}
+
+{% if documentales %}
+  <h2 class="h5 mb-2">🌍 Documentales</h2>
+  <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4">
+    {% for obra in documentales %}{% include "catalogo/includes/tarjeta_obra.html" %}{% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

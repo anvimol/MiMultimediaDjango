@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ disco }} · MiMultimedia{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">💾 {{ disco }}</h1>
+  <div class="btn-group">
+    <a class="btn btn-primary" href="{% url 'disco-editar' disco.pk %}">Editar</a>
+    <a class="btn btn-outline-danger" href="{% url 'disco-eliminar' disco.pk %}">Eliminar</a>
+  </div>
+</div>
+
+<div class="card card-body shadow-sm mb-4">
+  <dl class="row mb-0">
+    <dt class="col-sm-3">Tipo</dt>
+    <dd class="col-sm-9">{{ disco.get_tipo_display }}</dd>
+    <dt class="col-sm-3">Capacidad</dt>
+    <dd class="col-sm-9">{% if disco.capacidad_gb %}{{ disco.capacidad_gb }} GB{% else %}—{% endif %}</dd>
+    {% if disco.fecha_adquisicion %}
+      <dt class="col-sm-3">Adquirido</dt>
+      <dd class="col-sm-9">{{ disco.fecha_adquisicion|date:"d/m/Y" }}</dd>
+    {% endif %}
+    {% if disco.ubicacion %}
+      <dt class="col-sm-3">Ubicación</dt>
+      <dd class="col-sm-9">{{ disco.ubicacion }}</dd>
+    {% endif %}
+    {% if disco.notas %}
+      <dt class="col-sm-3">Notas</dt>
+      <dd class="col-sm-9">{{ disco.notas|linebreaksbr }}</dd>
+    {% endif %}
+    <dt class="col-sm-3">Ocupación estimada</dt>
+    <dd class="col-sm-9">
+      {% if por_tipo.peliculas or por_tipo.series or por_tipo.documentales %}
+        {{ ocupado_gb }} GB
+        {% if disco.capacidad_gb %}
+          de {{ disco.capacidad_gb }} GB
+          <div class="progress mt-1" style="max-width: 24rem;" role="progressbar" aria-label="Ocupación del disco" aria-valuenow="{{ porcentaje_ocupado }}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar {% if porcentaje_ocupado >= 90 %}bg-danger{% elif porcentaje_ocupado >= 70 %}bg-warning{% else %}bg-success{% endif %}" style="width: {{ porcentaje_ocupado }}%;"></div>
+          </div>
+        {% endif %}
+        <div class="small text-body-secondary mt-1">
+          Películas {{ por_tipo.peliculas|default_if_none:"0" }} GB ·
+          Series {{ por_tipo.series|default_if_none:"0" }} GB ·
+          Documentales {{ por_tipo.documentales|default_if_none:"0" }} GB
+          <span class="text-body-tertiary">(según tamaños declarados en las fichas)</span>
+        </div>
+      {% else %}
+        Sin tamaños declarados en las fichas de este disco.
+      {% endif %}
+    </dd>
+  </dl>
+</div>
+
+{% if peliculas %}
+  <h2 class="h5 mb-2">🎞️ Películas ({{ peliculas|length }})</h2>
+  <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4">
+    {% for obra in peliculas %}{% include "catalogo/includes/tarjeta_obra.html" %}{% endfor %}
+  </div>
+{% endif %}
+
+{% if series %}
+  <h2 class="h5 mb-2">📺 Series ({{ series|length }})</h2>
+  <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4">
+    {% for obra in series %}{% include "catalogo/includes/tarjeta_obra.html" %}{% endfor %}
+  </div>
+{% endif %}
+
+{% if documentales %}
+  <h2 class="h5 mb-2">🌍 Documentales ({{ documentales|length }})</h2>
+  <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4">
+    {% for obra in documentales %}{% include "catalogo/includes/tarjeta_obra.html" %}{% endfor %}
+  </div>
+{% endif %}
+
+{% if not peliculas and not series and not documentales %}
+  <div class="alert alert-secondary">
+    Este disco todavía no tiene contenido asignado.
+    Edita las fichas de tus {{ "películas, series o documentales" }} e indica este disco en el campo «Disco».
+  </div>
+{% endif %}
+
+<p class="mt-3"><a class="btn btn-outline-secondary" href="{% url 'discos' %}">← Volver a los discos</a></p>
+{% endblock %}

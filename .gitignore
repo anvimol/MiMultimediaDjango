@@ -1,0 +1,21 @@
+# Entorno virtual
+.venv/
+
+# Configuración local con claves
+.env
+
+# Base de datos y medios
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Editores y sistema
+.DS_Store
+Thumbs.db
+*.swp

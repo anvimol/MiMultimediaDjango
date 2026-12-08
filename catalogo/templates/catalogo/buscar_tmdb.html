@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block titulo %}Añadir {{ titulo_modulo|lower }} · MiMultimedia{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">{{ titulo_modulo }} — añadir desde internet</h1>
+  <a class="btn btn-outline-secondary" href="{% url url_lista %}">← Volver al listado</a>
+</div>
+
+{% if not tmdb_configurado %}
+  <div class="alert alert-warning">
+    Falta la clave de API de TMDB: edita <code>.env</code> y añade tu clave gratuita en
+    <code>TMDB_API_KEY</code> (las instrucciones están en el README).
+    Mientras tanto puedes <a class="alert-link" href="{% url url_nueva %}">dar de alta la ficha a mano</a>.
+  </div>
+{% endif %}
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-6">
+    <input class="form-control form-control-lg" type="search" name="q" value="{{ texto }}" placeholder="Título a buscar…" autofocus>
+  </div>
+  <div class="col-md-2">
+    <input class="form-control form-control-lg" type="text" name="anyo" value="{{ anyo }}" placeholder="Año (opc.)" inputmode="numeric">
+  </div>
+  <div class="col-md-2 d-grid">
+    <button type="submit" class="btn btn-primary btn-lg">Buscar en TMDB</button>
+  </div>
+</form>
+
+{% if texto %}
+  <p class="text-body-secondary mb-2">
+    ¿No aparece lo que buscas?
+    <a href="{% url url_nueva %}">Dar de alta la ficha a mano</a>.
+  </p>
+{% endif %}
+
+{% include "catalogo/resultados_tmdb.html" %}
+{% endblock %}

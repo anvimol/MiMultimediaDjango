@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="card card-body shadow-sm mx-auto mt-4" style="max-width: 34rem;">
+  <h1 class="h4 mb-3">¿Eliminar {{ tipo_eliminacion }}?</h1>
+  <p class="fs-5 mb-1">«{{ objeto }}»</p>
+  <p class="text-secondary">Esta acción no se puede deshacer.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary" href="{{ objeto.get_absolute_url }}">Cancelar</a>
+      <button type="submit" class="btn btn-danger">Eliminar definitivamente</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

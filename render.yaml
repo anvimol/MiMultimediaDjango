@@ -1,0 +1,32 @@
+# Configuración de despliegue en Render (https://render.com)
+#
+# Instrucciones completas en DEPLOY_RENDER.md.
+#
+# Al crear el servicio desde esta plantilla ("Blueprint"), Render pedirá
+# los valores marcados con `sync: false`.
+
+services:
+  - type: web
+    name: mimultimedia
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt && python manage.py migrate --noinput && python manage.py collectstatic --noinput && (python manage.py createsuperuser --noinput --username admin --email admin@example.com || true)
+    startCommand: gunicorn mimultimedia.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14.10"
+      # Se genera automáticamente una clave distinta para el servidor.
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "false"
+      # Acepta tu-app.onrender.com y cualquier subdominio.
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      # Clave de TMDB (puede dejarse vacía en pruebas: alta manual).
+      - key: TMDB_API_KEY
+        sync: false
+      # Contraseña del usuario "admin" del panel de administración.
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false

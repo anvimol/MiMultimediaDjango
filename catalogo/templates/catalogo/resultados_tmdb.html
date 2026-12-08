@@ -1,0 +1,42 @@
+{% if error %}
+  <div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+{% if resultados is not None %}
+  {% if resultados %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+      {% for resultado in resultados %}
+        <div class="col">
+          <div class="card h-100">
+            <div class="row g-0 h-100">
+              <div class="col-4">
+                {% if resultado.caratula_url %}
+                  <img src="{{ resultado.caratula_url }}" class="rounded-start h-100 object-fit-cover" alt="Carátula de {{ resultado.titulo }}" loading="lazy">
+                {% else %}
+                  <div class="rounded-start h-100 d-flex align-items-center justify-content-center text-bg-secondary">
+                    <span class="fs-3">🎬</span>
+                  </div>
+                {% endif %}
+              </div>
+              <div class="col-8">
+                <div class="card-body d-flex flex-column h-100">
+                  <div>
+                    <div class="fw-semibold">{{ resultado.titulo }}{% if resultado.anyo %} <span class="text-body-secondary">({{ resultado.anyo }})</span>{% endif %}</div>
+                    {% if resultado.puntuacion %}<div class="badge text-bg-warning mb-2">★ {{ resultado.puntuacion }}</div>{% endif %}
+                    <p class="card-text small text-truncate-parrafo">{{ resultado.sinopsis|default:"Sin sinopsis en TMDB." }}</p>
+                  </div>
+                  <a class="btn btn-primary btn-sm mt-auto align-self-start" href="{% url url_nueva %}?tmdb={{ resultado.tmdb_id }}">Elegir esta</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-secondary">
+      Sin resultados para «{{ texto }}». Prueba con otro título u ortografía,
+      o <a class="alert-link" href="{% url url_nueva %}">da de alta la ficha a mano</a>.
+    </div>
+  {% endif %}
+{% endif %}

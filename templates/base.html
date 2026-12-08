@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}MiMultimedia{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body">
+<nav class="navbar navbar-expand-lg bg-primary" data-bs-theme="dark">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="{% url 'portada' %}">🎬 MiMultimedia</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menú">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu-principal">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="{% url 'peliculas' %}">Películas</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'series' %}">Series</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'documentales' %}">Documentales</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'discos' %}">Discos</a></li>
+        {% if user.is_staff %}<li class="nav-item"><a class="nav-link" href="/admin/">Admin</a></li>{% endif %}
+      </ul>
+      <form class="d-flex" role="search" action="{% url 'buscar' %}" method="get">
+        <input class="form-control me-2" type="search" name="q" placeholder="Buscar en todo el catálogo" aria-label="Buscar" value="{{ request.GET.q }}">
+        <button class="btn btn-outline-light" type="submit">Buscar</button>
+      </form>
+    </div>
+  </div>
+</nav>
+<main class="container py-4">
+  {% if messages %}
+    {% for mensaje in messages %}
+      <div class="alert alert-{% if mensaje.level_tag == 'error' %}danger{% else %}{{ mensaje.level_tag }}{% endif %} alert-dismissible fade show" role="alert">
+        {{ mensaje }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+  {% block contenido %}{% endblock %}
+</main>
+<footer class="container pb-4 text-center text-secondary small">
+  MiMultimedia · Los metadatos se obtienen de <a class="link-secondary" href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
